@@ -62,8 +62,19 @@ h1 em{font-style:normal;color:var(--ac);border-bottom:.06em solid var(--ac);padd
 /* map */
 .maphd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:26px 0 10px}
 h2.map{margin:0;font-size:32px}
-#map{display:block;width:100%;height:auto;border:4px solid var(--ink);background:var(--mapbg)}
-#map text{font-family:Archivo,"Noto Sans JP",sans-serif;pointer-events:none}
+#map{position:relative;width:100%;border:4px solid var(--ink);background:var(--mapbg);line-height:0}
+.mapimg{display:block;width:100%;height:auto}
+.wl{position:absolute;transform:translate(-50%,-50%);font-weight:800;color:#38271A;opacity:.5;font-size:clamp(11px,3.4vw,16px);line-height:1;pointer-events:none;white-space:nowrap}
+.pin{position:absolute;transform:translate(-50%,-100%);text-decoration:none;line-height:1;z-index:3}
+.pin:hover,.pin.on{z-index:5}
+.pin .bd{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#FFFBF2;border:2.5px solid #A9711F;color:#A9711F;font-weight:900;font-size:15px;box-shadow:0 1px 4px rgba(56,39,26,.35)}
+.pin .bd.v{background:#5C7231;border-color:#5C7231;color:#fff}
+.pin .phw2{display:block;position:relative;width:44px;height:44px}
+.pin .phw2 img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:3px solid #A9711F;background:#FFFBF2;box-shadow:0 1px 4px rgba(56,39,26,.35)}
+.pin .phw2 .nb{position:absolute;left:-7px;top:-7px;width:20px;height:20px;border-radius:50%;background:#A9711F;border:2px solid #FFFBF2;color:#FFFBF2;font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.pin .phw2 .nb.v{background:#5C7231}
+.pin .lbl{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);background:#38271A;color:#FFFBF2;font-size:12.5px;font-weight:800;padding:6px 10px;white-space:nowrap;border-radius:3px}
+.mapnote{margin:8px 2px 0;font-size:12.5px;color:#7A6A55}
 .pin{cursor:pointer}
 .pin .lbl{display:none}
 .pin:hover .lbl,.pin:focus .lbl,.pin.on .lbl{display:block}
@@ -176,7 +187,7 @@ h2.map{margin:0;font-size:32px}
     <p class="chipnote" id="chipnote"></p>
   </div>
 
-  <svg id="map" viewBox="0 0 600 540" role="img" aria-label="神保町・神田・御茶ノ水エリアのそば・うどん店スケッチマップ"></svg>
+  <div id="map" role="img" aria-label="東京23区のそば・うどん店スケッチマップ"><img class="mapimg" src="img/map-23ku.webp" alt=""><span class="wl" style="left:23%;top:20%">練馬</span><span class="wl" style="left:47%;top:12%">板橋</span><span class="wl" style="left:81%;top:20%">足立</span><span class="wl" style="left:66%;top:34%">台東</span><span class="wl" style="left:28%;top:57%">新宿</span><span class="wl" style="left:50%;top:64%">千代田</span><span class="wl" style="left:57%;top:68%">中央</span><span class="wl" style="left:69%;top:45%">墨田</span><span class="wl" style="left:92%;top:45%">江戸川</span><span class="wl" style="left:39%;top:76%">渋谷</span><span class="wl" style="left:76%;top:70%">江東</span><span class="wl" style="left:60%;top:82%">品川</span><span class="wl" style="left:14%;top:84%">世田谷</span><span class="wl" style="left:45%;top:90%">大田</span><div id="pins"></div></div><p class="mapnote">川越・博多・新大阪の店は地図の範囲外です（下のリストにあります）</p>
   <div class="lg"><span><i class="v"></i>訪問済み</span><span><i class="w"></i>行きたい</span><span>ピンの番号は下のリストと共通</span></div>
 
   <div id="sections"><p class="loadmsg">読み込み中…</p></div>
@@ -191,58 +202,35 @@ h2.map{margin:0;font-size:32px}
 <div class="crd"><p class="cr">座標は住所をもとに国土地理院の住所検索で確認（番地レベル）。営業時間・定休日は変わることがあるので、行く前に公式情報の確認を。Sobamap は個人の記録用アプリです。</p></div>
 
 <script>
-const BOUNDS = {lngMin: 139.7555, lngMax: 139.7685, latMin: 35.6930, latMax: 35.7028};
-const W = 600, H = 540;
-const px = lng => 26 + (lng - BOUNDS.lngMin) / (BOUNDS.lngMax - BOUNDS.lngMin) * (W - 52);
-const py = lat => (H - 30) - (lat - BOUNDS.latMin) / (BOUNDS.latMax - BOUNDS.latMin) * (H - 60);
-const STATIONS = [
-  {name: "神保町駅", lat: 35.69588, lng: 139.75755, dx: -34},
-  {name: "御茶ノ水駅", lat: 35.69942, lng: 139.76502}
-];
+const PINPOS = {
+  "oniyanma-ochanomizu": [56, 47],
+  "maruka-jimbocho": [51.5, 52],
+  "marebito": [47.5, 56],
+  "kongouan-jimbocho": [52.5, 56.5],
+  "matsuo-kanda": [48.5, 48.5],
+  "nakamura-menbei-ikebukuro": [45, 26],
+  "baso-omotesando": [33.5, 71],
+  "soba-yoshi-nihonbashi": [63.5, 58],
+  "kameya-shinjuku": [21.5, 48]
+};
 let SHOPS = [], onPin = null;
 const fType = new Set(), fStyle = new Set();
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const stars = r => (typeof r === "number" && r >= 1 && r <= 5) ? "★★★★★".slice(0, r) + "☆☆☆☆☆".slice(0, 5 - r) : "—";
 
-function mapSVG() {
-  let g = "";
-  // blocks + roads (Eatmap-style sketch grid)
-  g += `<rect width="${W}" height="${H}" fill="#EFE5CB"/>`;
-  for (let x = 84; x < W; x += 104) g += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#FFFBF2" stroke-width="15"/>`;
-  for (let y = 76; y < H; y += 104) g += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#FFFBF2" stroke-width="15"/>`;
-  // Kanda river hint
-  g += `<path d="M0 ${py(35.7006)} C 180 ${py(35.7016)}, 380 ${py(35.6998)}, ${W} ${py(35.7012)}" fill="none" stroke="#B9CBD8" stroke-width="10" opacity=".65"/>`;
-  // dashed circle around the Jimbocho cluster
-  const cx = px(139.7590), cy = py(35.6972);
-  g += `<circle cx="${cx}" cy="${cy}" r="128" fill="none" stroke="#38271A" stroke-width="2" stroke-dasharray="7 6"/>`;
-  g += `<text x="${cx + 46}" y="${H - 12}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7A6A55">破線の内側：神保町・神田の密集エリア</text>`;
-  // area labels
-  g += `<text x="${px(139.7570)}" y="${py(35.6938)}" font-size="15" font-weight="800" fill="#38271A" opacity=".55">神保町</text>`;
-  g += `<text x="${px(139.7648)}" y="${py(35.7020)}" font-size="15" font-weight="800" fill="#38271A" opacity=".55">御茶ノ水</text>`;
-  // stations
-  for (const st of STATIONS) {
-    const x = px(st.lng), y = py(st.lat), lx = x + (st.dx || 0);
-    g += `<rect x="${lx - 62}" y="${y + 12}" width="124" height="34" fill="#E0D3AF"/><text x="${lx}" y="${y + 28}" text-anchor="middle" font-size="13.5" font-weight="800" fill="#38271A">${st.name}</text><text x="${lx}" y="${y + 41}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7A6A55">STATION</text><circle cx="${x}" cy="${y}" r="6" fill="#38271A"/>`;
-  }
-  // pins
+function buildPins() {
+  let h = "";
   SHOPS.forEach((s, i) => {
-    const n = i + 1, x = px(s.lng), y = py(s.lat), v = s.status === "visited";
-    const fill = v ? "#5C7231" : "#FFFBF2", stroke = v ? "#5C7231" : "#A9711F", tcol = v ? "#fff" : "#A9711F";
-    const lw = Math.max(74, s.name.length * 14 + 18);
-    const lblG = `<g class="lbl"><rect x="${-lw / 2}" y="-76" width="${lw}" height="26" fill="#38271A"/><text y="-58" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFBF2">${esc(s.name)}</text></g>`;
+    const p = PINPOS[s.id];
+    if (!p) return;
+    const n = i + 1, v = s.status === "visited";
+    const lbl = `<span class="lbl">${esc(s.name)}</span>`;
     const body = s.photo
-      ? `<clipPath id="cp${n}"><circle cx="0" cy="-30" r="21"/></clipPath><polygon points="-7,-12 7,-12 0,3" fill="${stroke}"/>`
-        + `<circle cx="0" cy="-30" r="23" fill="#FFFBF2" stroke="${stroke}" stroke-width="3"/>`
-        + `<image href="${esc(s.photo)}" x="-21" y="-51" width="42" height="42" preserveAspectRatio="xMidYMid slice" clip-path="url(#cp${n})"/>`
-        + `<circle cx="-16" cy="-45" r="10" fill="${stroke}" stroke="#FFFBF2" stroke-width="2"/><text x="-16" y="-40" text-anchor="middle" font-size="12" font-weight="900" fill="${tcol}">${n}</text>`
-      : `<polygon points="-6,-2 6,-2 0,6" fill="${stroke}"/>`
-        + `<rect x="-17" y="-40" width="34" height="38" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`
-        + `<text y="-15" text-anchor="middle" font-size="16" font-weight="900" fill="${tcol}">${n}</text>`;
-    g += `<a class="pin" href="#${s.id}" data-n="${n}" data-id="${s.id}"><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">`
-      + body + lblG
-      + `</g></a>`;
+      ? `<span class="phw2"><img src="${esc(s.photo)}" alt=""><span class="nb${v ? " v" : ""}">${n}</span></span>`
+      : `<span class="bd${v ? " v" : ""}">${n}</span>`;
+    h += `<a class="pin" href="#${s.id}" data-n="${n}" data-id="${s.id}" style="left:${p[0]}%;top:${p[1]}%">${body}${lbl}</a>`;
   });
-  return g;
+  document.getElementById("pins").innerHTML = h;
 }
 
 function cardHTML(s, n) {
@@ -266,7 +254,7 @@ function cardHTML(s, n) {
 }
 
 function render() {
-  document.getElementById("map").innerHTML = mapSVG();
+  buildPins();
   const v = SHOPS.filter(s => s.status === "visited").reverse(), w = SHOPS.filter(s => s.status !== "visited").reverse();
   document.getElementById("cnt-v").textContent = v.length + " 軒";
   document.getElementById("cnt-w").textContent = w.length + " 軒";
