@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>そばマップ 地図案3 カラー（OpenStreetMap）</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+html,body{margin:0;height:100%;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+#hd{position:fixed;top:0;left:0;right:0;z-index:1000;background:#ffffff;color:#3e2f1c;padding:10px 14px;display:flex;gap:10px;align-items:baseline;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+#hd b{font-size:17px} #hd span{font-size:12px;opacity:.75}
+#map{position:absolute;inset:0}
+.pin{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;width:26px;height:26px;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+.pv{background:#5d7a36;color:#fff} .pw{background:#fff;color:#a06a00;border-color:#c98f1b}
+.leaflet-popup-content{font-size:14px;line-height:1.5}
+</style></head><body>
+<div id="hd"><b>そばマップ 地図案3</b><span>カラー（OpenStreetMap） ／ 日本全体からズームできます</span></div>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const SHOPS = [{"n": 1, "name": "おにやんま 御茶ノ水店", "lat": 35.699562, "lng": 139.765182, "status": "visited", "dish": "特上天ぷらうどん（温・大）", "area": "御茶ノ水"}, {"n": 2, "name": "うどん 丸香", "lat": 35.696735, "lng": 139.760361, "status": "wishlist", "dish": "", "area": "神保町"}, {"n": 3, "name": "まれびと", "lat": 35.695194, "lng": 139.758652, "status": "visited", "dish": "平日ランチ限定⑫ 十割そば（小）＆とり天 ―ごはん・副菜付き―", "area": "神保町"}, {"n": 4, "name": "こんごう庵 神保町店", "lat": 35.696747, "lng": 139.759109, "status": "wishlist", "dish": "", "area": "神保町"}, {"n": 5, "name": "松翁", "lat": 35.6992, "lng": 139.758972, "status": "wishlist", "dish": "", "area": "神田・猿楽町"}, {"n": 6, "name": "中村麺兵衛 池袋東口店", "lat": 35.73033, "lng": 139.71314, "status": "visited", "dish": "厚みかつ丼とそば（冷）", "area": "池袋"}, {"n": 7, "name": "中正屋", "lat": 35.9255, "lng": 139.4802, "status": "visited", "dish": "せいろそば＋とろろセット", "area": "川越"}, {"n": 8, "name": "牧のうどん 博多バスターミナル店", "lat": 33.59173, "lng": 130.42007, "status": "visited", "dish": "ごぼう天うどん", "area": "博多"}, {"n": 9, "name": "出汁うどん彩 IRODORI", "lat": 34.73781, "lng": 135.49802, "status": "visited", "dish": "温玉カレーうどん", "area": "新大阪"}, {"n": 10, "name": "BASO 表参道", "lat": 35.66709, "lng": 139.705, "status": "visited", "dish": "つけSOBA（極太そば・鴨と角煮）", "area": "表参道"}, {"n": 11, "name": "そばよし 日本橋本店", "lat": 35.685383, "lng": 139.776596, "status": "visited", "dish": "鶏そぼろそばと半ライス（粉かつおのおかかごはん）", "area": "日本橋"}, {"n": 12, "name": "そば処 かめや 新宿店", "lat": 35.692938, "lng": 139.699411, "status": "visited", "dish": "天玉せいろ", "area": "新宿"}];
+const map = L.map("map").setView([37.6, 138.1], 5);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {attribution: "© OpenStreetMap contributors", maxZoom: 18}).addTo(map);
+SHOPS.forEach(s => {
+  const icon = L.divIcon({className: "", html: `<div class="pin ${s.status === "visited" ? "pv" : "pw"}">${s.n}</div>`, iconSize: [26, 26], iconAnchor: [13, 13]});
+  L.marker([s.lat, s.lng], {icon}).addTo(map).bindPopup(`<b>${s.n}. ${s.name}</b><br>${s.area}${s.dish ? " ／ " + s.dish : ""}<br>${s.status === "visited" ? "訪問済み" : "行きたい"}`);
+});
+</script></body></html>
