@@ -187,6 +187,24 @@
    "type": "soba",
    "visit_date": "2026-11-12",
    "tabelog_menu": "https://tabelog.com/tokyo/A1302/A130202/13006306/dtlmenu/"
+  },
+  {
+   "address": "東京都新宿区西新宿1-2-10（思い出横丁）",
+   "area": "新宿",
+   "dish": "天玉せいろ",
+   "id": "kameya-shinjuku",
+   "lat": 35.692938,
+   "lng": 139.699411,
+   "memo": "2026-12-08に訪問。「元祖 天玉そば」の看板で知られる思い出横丁の立ち食いそば。温泉玉子入りのつけ汁に、海老天と天ぷらのせいろ。",
+   "name": "そば処 かめや 新宿店",
+   "photo": "img/kameya-shinjuku.jpg",
+   "price": 610,
+   "rating": null,
+   "status": "visited",
+   "style": "standing",
+   "type": "soba",
+   "visit_date": "2026-12-08",
+   "tabelog_menu": ""
   }
  ]
 }
