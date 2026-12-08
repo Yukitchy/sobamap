@@ -267,7 +267,7 @@ function cardHTML(s, n) {
 
 function render() {
   document.getElementById("map").innerHTML = mapSVG();
-  const v = SHOPS.filter(s => s.status === "visited"), w = SHOPS.filter(s => s.status !== "visited");
+  const v = SHOPS.filter(s => s.status === "visited").reverse(), w = SHOPS.filter(s => s.status !== "visited").reverse();
   document.getElementById("cnt-v").textContent = v.length + " 軒";
   document.getElementById("cnt-w").textContent = w.length + " 軒";
   document.getElementById("cnt-t").textContent = SHOPS.length;
