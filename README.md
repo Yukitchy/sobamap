@@ -39,6 +39,7 @@ GitHub Pages に置けばそのまま動く。
 | `rating` | 星 1–5 / 未評価は `null` |
 | `memo` | 訪問済み＝レポメモ、行きたい＝気になる理由 |
 | `photo` | 写真のパス（なければ `""`） |
+| `photo_exterior` | 外観写真のパス（任意）。あるとカードの写真が横スライドになり、1枚目＝料理（`photo`）、2枚目＝外観 |
 
 行きたい店へ行ったら `status` を `"visited"` に変え、`visit_date` / `dish` / `rating` / `memo` を埋める。
 

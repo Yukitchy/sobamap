@@ -110,6 +110,14 @@ h2.map{margin:0;font-size:32px}
 .strip .star{color:var(--ac2);letter-spacing:.08em}
 .phw{position:relative;min-height:54px;margin-bottom:12px}
 .phw .ph{margin-bottom:0}
+.sl{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:100%}
+.sl::-webkit-scrollbar{display:none}
+.sl .ph{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+.sl .ph.ex{object-position:50% 30%}
+.dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,251,242,.55);box-shadow:0 0 0 1px rgba(56,39,26,.35)}
+.dots i.on{background:#FFFBF2}
+.slb{position:absolute;left:10px;bottom:10px;background:rgba(56,39,26,.78);color:#FFFBF2;font:700 12px/1 "Noto Sans JP",sans-serif;padding:5px 8px;pointer-events:none}
 .hdic{position:absolute;top:10px;right:10px;display:flex;gap:8px}
 .hdic a{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.28)}
 .hdic img{width:26px;height:26px;display:block}
@@ -232,6 +240,27 @@ function buildPins() {
   document.getElementById("pins").innerHTML = h;
 }
 
+// 写真：photo（料理・メイン）が先頭。photo_exterior（外観）があれば横スライドで2枚目に出す
+function photoHTML(s) {
+  if (!s.photo) return "";
+  const main = `<img class="ph" src="${esc(s.photo)}" alt="${esc(s.dish || s.name)}">`;
+  if (!s.photo_exterior) return main;
+  return `<div class="sl" data-sl>${main}<img class="ph ex" src="${esc(s.photo_exterior)}" alt="${esc(s.name)}の外観" loading="lazy"></div>`
+    + `<span class="slb">外観はスライド →</span><span class="dots"><i class="on"></i><i></i></span>`;
+}
+function bindSliders(root) {
+  root.querySelectorAll("[data-sl]").forEach(sl => {
+    if (sl.dataset.bound) return;
+    sl.dataset.bound = "1";
+    const w = sl.parentNode, dots = w.querySelectorAll(".dots i"), lb = w.querySelector(".slb");
+    sl.addEventListener("scroll", () => {
+      const i = Math.round(sl.scrollLeft / Math.max(1, sl.clientWidth));
+      dots.forEach((d, k) => d.classList.toggle("on", k === i));
+      if (lb) lb.textContent = i ? "← 料理" : "外観はスライド →";
+    }, {passive: true});
+  });
+}
+
 function cardHTML(s, n) {
   const v = s.status === "visited";
   const typeChip = `<span class="genre${s.type === "udon" ? " u" : ""}">${s.type === "udon" ? "うどん" : "そば"}</span>`;
@@ -243,7 +272,7 @@ function cardHTML(s, n) {
   const q = encodeURIComponent(s.name + " " + (s.address || s.area || ""));
   return `<article class="card${v ? "" : " w"}" id="${s.id}" data-type="${s.type}" data-style="${s.style || ""}" data-status="${s.status}">`
     + `<div class="hd"><div class="big">${String(n).padStart(2, "0")}</div><div><div class="tags">${typeChip}${styleChip}${statusChip}</div><h3>${esc(s.name)}</h3></div></div>`
-    + `<div class="phw">${s.photo ? `<img class="ph" src="${esc(s.photo)}" alt="${esc(s.name)}">` : ""}`
+    + `<div class="phw">${photoHTML(s)}`
     + `<div class="hdic">${s.tabelog_menu ? `<a href="${esc(s.tabelog_menu)}" target="_blank" rel="noopener" aria-label="メニュー"><img src="img/menu-icon.png" alt=""></a>` : ""}`
     + `<a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener" aria-label="Google Maps"><img src="img/gmaps-pin.svg" alt=""></a></div></div>`
     + `<p class="tx">${esc(s.memo || "")}</p>`
@@ -274,6 +303,7 @@ function render() {
   h += sec("訪問済み", "v", "行った店の記録。タップで地図のピンと行き来できる。", v);
   h += sec("行きたい", "w", "まだ行っていない店。行ったら data.json で visited に変える。", w);
   document.getElementById("sections").innerHTML = h || `<p class="loadmsg">店がまだ登録されていません。</p>`;
+  bindSliders(document.getElementById("sections"));
   wirePins();
   applyFilter();
 }
