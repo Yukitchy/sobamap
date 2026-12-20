@@ -386,7 +386,7 @@ function ldDone(){
   const e = document.getElementById("ld"); if (!e) return;
   setTimeout(() => { e.classList.add("out"); setTimeout(() => e.remove(), 450); }, Math.max(0, 1700 - (Date.now() - window.__ld0)));
 }
-fetch("data.json").then(r => r.json()).then(d => {
+fetch("data.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   SHOPS = d.shops || [];
   try { heroShuffle(); render(); } finally { ldDone(); }
 }).catch(() => {
