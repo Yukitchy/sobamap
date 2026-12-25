@@ -206,6 +206,24 @@
    "type": "soba",
    "visit_date": "2026-12-08",
    "tabelog_menu": ""
+  },
+  {
+   "id": "fujisoba-akihabara",
+   "name": "名代 富士そば 秋葉原店",
+   "status": "visited",
+   "type": "soba",
+   "style": "seated",
+   "area": "秋葉原",
+   "address": "東京都千代田区神田平河町4-8-5",
+   "lat": 35.69836,
+   "lng": 139.775803,
+   "visit_date": "2026-12-25",
+   "dish": "コロッケそば（温）",
+   "rating": null,
+   "photo": "img/fujisoba-akihabara-20261225.jpg",
+   "photo_exterior": "img/fujisoba-akihabara-20261225-front.jpg",
+   "memo": "2026-12-25に訪問（夜）。温かいコロッケそば、わかめとねぎ入り。地下鉄秋葉原駅の1番出口のすぐそばで、2階席もある。",
+   "tabelog_menu": "https://tabelog.com/tokyo/A1310/A131001/13049763/dtlmenu/"
   }
  ]
 }
